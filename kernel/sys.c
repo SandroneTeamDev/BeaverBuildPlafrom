@@ -17,6 +17,7 @@
 #include <linux/perf_event.h>
 #include <linux/resource.h>
 #include <linux/kernel.h>
+#include <linux/string.h>
 #include <linux/workqueue.h>
 #include <linux/capability.h>
 #include <linux/device.h>
@@ -1240,6 +1241,28 @@ DECLARE_RWSEM(uts_sem);
 #endif
 
 /*
+ * Android 17 QPR1/QPR2 (26Q3+) NetBpfLoad hard-fails boot on kernels
+ * reporting < 5.15 even when the required 5.15 BPF features are backported.
+ * Report 5.15.185 only to root BPF loader processes and netd so stock
+ * Android 17 QPR2 boots cleanly while utsname, module vermagic, shell
+ * uname -r, init ro.kernel.version, and all other processes keep seeing
+ * the real 5.10 kernel release.
+ */
+static bool is_android_bpf_uname_override(void)
+{
+	char comm[TASK_COMM_LEN];
+
+	if (!uid_eq(current_euid(), GLOBAL_ROOT_UID))
+		return false;
+
+	get_task_comm(comm, current->group_leader);
+	return !strcmp(comm, "netbpfload") ||
+	       !strcmp(comm, "bpfloader") ||
+	       !strcmp(comm, "uprobestatsbpfl") ||
+	       !strcmp(comm, "netd");
+}
+
+/*
  * Work around broken programs that cannot handle "Linux 3.0".
  * Instead we map 3.x to 2.6.40+x, so e.g. 3.0 would be 2.6.40
  * And we map 4.x and later versions to 2.6.60+x, so 4.0/5.0/6.0/... would be
@@ -1248,6 +1271,14 @@ DECLARE_RWSEM(uts_sem);
 static int override_release(char __user *release, size_t len)
 {
 	int ret = 0;
+
+	if (is_android_bpf_uname_override()) {
+		char buf[65] = { 0 };
+		size_t copy = clamp_t(size_t, len, 1, sizeof(buf));
+
+		scnprintf(buf, copy, "5.15.185-BakaKernel");
+		return copy_to_user(release, buf, copy) ? -EFAULT : 0;
+	}
 
 	if (current->personality & UNAME26) {
 		const char *rest = UTS_RELEASE;
