@@ -1118,6 +1118,21 @@ int __cgroup_bpf_run_filter_sock_addr(struct sock *sk,
 				      enum bpf_attach_type type,
 				      void *t_ctx)
 {
+	return __cgroup_bpf_run_filter_sock_addr_flags(sk, uaddr, type,
+						       t_ctx, NULL);
+}
+EXPORT_SYMBOL(__cgroup_bpf_run_filter_sock_addr);
+
+/* Same as __cgroup_bpf_run_filter_sock_addr(), but also reports the higher
+ * bits of the BPF program return value (OR'ed together) through @flags.
+ */
+int __cgroup_bpf_run_filter_sock_addr_flags(struct sock *sk,
+					    struct sockaddr *uaddr,
+					    enum bpf_attach_type type,
+					    void *t_ctx,
+					    u32 *flags)
+{
+	u32 local_flags = 0;
 	struct bpf_sock_addr_kern ctx = {
 		.sk = sk,
 		.uaddr = uaddr,
@@ -1126,6 +1141,9 @@ int __cgroup_bpf_run_filter_sock_addr(struct sock *sk,
 	struct sockaddr_storage unspec;
 	struct cgroup *cgrp;
 	int ret;
+
+	if (!flags)
+		flags = &local_flags;
 
 	/* Check socket family since not all sockets represent network
 	 * endpoint (e.g. AF_UNIX).
@@ -1139,11 +1157,11 @@ int __cgroup_bpf_run_filter_sock_addr(struct sock *sk,
 	}
 
 	cgrp = sock_cgroup_ptr(&sk->sk_cgrp_data);
-	ret = BPF_PROG_RUN_ARRAY(cgrp->bpf.effective[type], &ctx, BPF_PROG_RUN);
+	ret = BPF_PROG_RUN_ARRAY_FLAGS(cgrp->bpf.effective[type], &ctx,
+				       BPF_PROG_RUN, flags);
 
 	return ret == 1 ? 0 : -EPERM;
 }
-EXPORT_SYMBOL(__cgroup_bpf_run_filter_sock_addr);
 
 /**
  * __cgroup_bpf_run_filter_sock_ops() - Run a program on a sock
