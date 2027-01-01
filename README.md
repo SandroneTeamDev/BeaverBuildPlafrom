@@ -1,4 +1,4 @@
-# BakaBuildPlafrom
+# BeaverBuildPlafrom
 
 > **SandroneDevTeam 底层编译与源码管理平台**  
 > 面向多设备、多内核版本、多 ROM 源码树的 **Monorepo with Multi-branch** 编译工作区
@@ -7,7 +7,7 @@
 
 ## 1. 项目简介
 
-BakaBuildPlafrom 是 SandroneDevTeam 的底层编译基础设施。团队同时维护多个设备的 Linux 内核、TWRP 恢复源码树以及 LineageOS ROM 源码树。本仓库采用 **“单仓库多分支”** 架构，通过 Google 的 `repo` 工具配合 `default.xml`，将不同分支并发拉取到本地不同目录，实现**多设备并行编译、互不干扰**。
+BeaverBuildPlafrom 是 SandroneDevTeam 的底层编译基础设施。团队同时维护多个设备的 Linux 内核、TWRP 恢复源码树以及 LineageOS ROM 源码树。本仓库采用 **“单仓库多分支”** 架构，通过 Google 的 `repo` 工具配合 `default.xml`，将不同分支并发拉取到本地不同目录，实现**多设备并行编译、互不干扰**。
 
 ---
 
@@ -53,7 +53,7 @@ BakaBuildPlafrom (远程仓库)
 执行 `repo sync` 后，本地工作区呈现如下结构（以 `default.xml` 当前映射为准）：
 
 ```text
-BakaBuildWorkspace/
+BeaverBuildWorkspace/
 ├── .repo/                  # repo 工具管理目录（共享 Git 对象，节省空间）
 ├── kernel/                 # Linux 内核源码
 │   ├── 6.12-lisa/
@@ -94,11 +94,11 @@ BakaBuildWorkspace/
 ### 5.2 初始化工作区
 
 ```bash
-mkdir BakaBuildWorkspace
-cd BakaBuildWorkspace
+mkdir BeaverBuildWorkspace
+cd BeaverBuildWorkspace
 
 # 使用 main 分支的 default.xml 初始化
-repo init -u https://github.com/SandroneTeamDev/BakaBuildPlafrom.git -b main -m default.xml
+repo init -u https://github.com/SandroneTeamDev/BeaverBuildPlafrom.git -b main -m default.xml
 ```
 
 ### 5.3 同步所有分支
