@@ -1,4 +1,4 @@
-# vendor_modules_build — daumier vendor_boot / vendor_dlkm / GKI boot 构建目录
+# vendor_modules_build — daumier vendor_boot / vendor_dlkm / 构建目录
 
 当前产物（按总监 2027-01-02 决策，all-vb 由 263 更新为 **265** 模块）：
 - `out/boot-gki.img`：干净 GKI boot（stock boot v4 模板 + build-gki Image.gz）
