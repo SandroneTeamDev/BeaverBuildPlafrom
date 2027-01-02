@@ -1,0 +1,11 @@
+# SELinux file contexts for vendor_dlkm.img (EROFS build-root paths).
+# Derived from live stock /vendor_dlkm on 2027-01-02 (see out/vendor_dlkm_contexts_live.txt):
+#   /vendor_dlkm            -> u:object_r:vendor_file:s0
+#   /vendor_dlkm/etc(/.*)?  -> u:object_r:vendor_configs_file:s0
+#   /vendor_dlkm/lib(/.*)?  -> u:object_r:vendor_file:s0
+# mkfs.erofs --file-contexts matches paths inside the image root, so the
+# /vendor_dlkm prefix is stripped here.
+/ u:object_r:vendor_file:s0
+/(.*)? u:object_r:vendor_file:s0
+/etc(/.*)? u:object_r:vendor_configs_file:s0
+/lib(/.*)? u:object_r:vendor_file:s0

@@ -1,0 +1,5 @@
+ifneq ($(filter y m, $(CONFIG_TRUSTONIC_TEE_SUPPORT)),)
+    TRUSTONIC_VER := $(subst ",,$(CONFIG_TRUSTONIC_TEE_VERSION))
+    ccflags-y += -I$(srctree)/drivers/tee/gud/$(TRUSTONIC_VER)/MobiCoreDriver/public
+    ccflags-y += -I$(srctree)/drivers/tee/gud/$(TRUSTONIC_VER)/MobiCoreDriver/public/GP
+endif

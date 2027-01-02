@@ -1,0 +1,15 @@
+# Build outputs, images, logs and temporary backups
+/out/
+out/
+
+# Proprietary stock partition images (kept locally for repacking/recovery)
+/stock/
+stock/
+
+# Python bytecode & editor temporaries
+**/__pycache__/
+*.py[cod]
+*.tmp
+*.swp
+*~
+.DS_Store
